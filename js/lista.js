@@ -3,6 +3,7 @@ const F={q:'',cat:'',who:'',st:''};
 let SELM=false,VIEW='l',LASTALL=[],LASTVIS=[];
 const SEL=new Set();
 const isPaid=r=>!!S.paid[r.id+'|'+cur];
+
 function matchF(r){
   const q=norm(F.q);
   if(q&&!(norm(r.name).includes(q)||norm(r.cat).includes(q)||norm(r.who||'').includes(q)||norm(cardName(r.card)).includes(q)))return false;
@@ -23,13 +24,40 @@ function fillFilters(all){
   $('fsm').textContent='Filtros'+(nf?' ('+nf+')':'');
   $('fclr').hidden=!(F.q||nf);
 }
+
+// NOVO: Função para mapear as categorias aos ícones
+function getCategoryIcon(cat) {
+  const icons = {
+    'Alimentação': '🍔', 'Transporte': '🚗', 'Moradia': '🏠',
+    'Lazer': '🎬', 'Assinaturas': '💳', 'Saúde': '💊',
+    'Compras': '🛍️', 'Outros': '💸', 'Educação': '📚', 'Dívidas': '📉',
+    'Cartão de crédito': '💳'
+  };
+  return icons[cat] || '📝';
+}
+
 function rowHtml(r){
   const p=isPaid(r),on=SELM&&SEL.has(r.id);
+  const iconEmoji = getCategoryIcon(r.cat); // Pega o ícone
+
   return '<div class="row'+(p?' pd':'')+(on?' sel':'')+'" data-id="'+r.id+'">'+
+  
+  // 1. Checkbox
   '<input type="checkbox" class="ck" aria-label="'+(SELM?'Selecionar: ':r.who?'Reembolsado: ':'Pago: ')+esc(r.name)+'" title="'+(SELM?'Selecionar':r.who?'Marcar como reembolsado':'Marcar como pago')+'" data-p="'+r.id+'"'+((SELM?on:p)?' checked':'')+'>'+
+  
+  // 2. NOVO: Ícone da Categoria
+  '<div class="row-icon">' + iconEmoji + '</div>'+
+  
+  // 3. Nome e Detalhes
   '<div class="nm"><b>'+esc(r.name)+'</b><small>'+esc(r.cat)+(r.day?' · dia '+r.day:'')+(r.card&&cardById(r.card)?' <span class="pill">'+esc(cardName(r.card))+'</span>':'')+(r.who?' <span class="pill who">de '+esc(r.who)+'</span>':'')+(r.rec?' <span class="pill">↻ mensal</span>':r.n>1?' <span class="pill">parcela '+r.k+'/'+r.n+'</span>':'')+'</small></div>'+
-  '<strong>'+R(r.val)+'</strong><div class="ac"><button class="mn" data-m="'+r.id+'" aria-label="Mais ações de '+esc(r.name)+'" aria-haspopup="dialog">⋯</button></div></div>';
+  
+  // 4. Valor
+  '<strong>'+R(r.val)+'</strong>'+
+  
+  // 5. Botão Menu
+  '<div class="ac"><button class="mn" data-m="'+r.id+'" aria-label="Mais ações de '+esc(r.name)+'" aria-haspopup="dialog">⋯</button></div></div>';
 }
+
 function togglePaid(id){const k=id+'|'+cur;if(S.paid[k])delete S.paid[k];else S.paid[k]=true;save();render()}
 function renderList(all){
   LASTALL=all;fillFilters(all);
