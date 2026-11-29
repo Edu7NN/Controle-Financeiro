@@ -20,43 +20,65 @@ function addCat(n){
   n=n.trim();if(!n||CATS.includes(n))return openCfg();
   withUndo('Categoria adicionada',()=>{S.cats.push(n)});fillCats();openCfg();
 }
+
 const OPEN=new Set();
-/* Transforma cada título em uma seção recolhível (lembra quais estão abertas) */
+/* Transforma cada título em uma seção recolhível e adiciona os ícones */
 function foldCfg(){
+  const icons = {
+    'Categorias': '🏷️', 'Cartões': '💳', 'Salários': '💵', 'Outras receitas': '💰',
+    'Perfil financeiro': '🧠', 'Metas': '🎯', 'Decisões': '⚖️', 'Teto saudável de gastos': '📈',
+    'Notificações Push': '🔔', 'Privacidade e bloqueio': '🔒', 'Banco online': '☁️', 'Backup e restauração': '📦'
+  };
+
   [...$('cfgc').querySelectorAll(':scope>h2')].forEach(h=>{
     const d=document.createElement('details'),s=document.createElement('summary'),sibs=[];
-    d.className='osec';s.textContent=h.textContent;
+    d.className='osec';
+    
+    // Adiciona o ícone e o texto no cabeçalho da seção
+    const icon = icons[h.textContent] || '⚙️';
+    s.innerHTML = `<div class="settings-item-left"><span class="settings-icon">${icon}</span> ${h.textContent}</div>`;
+    
     for(let n=h.nextSibling;n&&!(n.nodeType===1&&n.tagName==='H2');n=n.nextSibling)sibs.push(n);
     h.replaceWith(d);d.append(s,...sibs);
     d.open=OPEN.has(s.textContent);
     d.ontoggle=()=>{d.open?OPEN.add(s.textContent):OPEN.delete(s.textContent)};
   });
 }
+
 function openCfg(){
   const sk=Object.keys(S.salary).sort().reverse();
-  $('cfgc').innerHTML=
+  
+  $('cfgc').innerHTML =
+   // GRUPO 1: GERENCIAMENTO
+   '<div class="settings-group-title">Gerenciamento</div>' +
    '<h2>Categorias</h2><p class="empty" style="margin:0 0 8px">Renomeie ou exclua. Gastos de uma categoria excluída passam para “Outros”.</p>'+
    CATS.map((c,i)=>'<div class="cr"><input value="'+esc(c)+'" data-rc="'+i+'" aria-label="Renomear categoria '+esc(c)+'"><button class="s" data-dc="'+i+'" aria-label="Excluir categoria '+esc(c)+'">✕</button></div>').join('')+
    '<div class="cr"><input id="nc" placeholder="Nova categoria"><button id="anc">Adicionar</button></div>'+
-   '<h2 style="margin-top:20px">Cartões</h2>'+cardsHtml()+
-   '<h2 style="margin-top:20px">Salários</h2>'+
+   '<h2>Cartões</h2>'+cardsHtml()+
+   '<h2>Salários</h2>'+
    (sk.length?'<p class="empty" style="margin:0 0 8px">Cada valor vale a partir do mês indicado, até o próximo valor cadastrado.</p>'+
     sk.map(k=>'<div class="cr s3"><span>'+lab(k)+'</span><input type="'+(PRIV?'password':'text')+'" value="'+String(S.salary[k]).replace('.',',')+'" data-rs="'+k+'" inputmode="decimal" aria-label="Salário de '+lab(k)+'"><button class="s" data-ds="'+k+'" aria-label="Excluir salário de '+lab(k)+'">✕</button></div>').join('')
     :'<p class="empty">Nenhum salário cadastrado.</p>')+
-   '<h2 style="margin-top:20px">Outras receitas</h2>'+incomesHtml()+
-   '<h2 style="margin-top:20px">Perfil financeiro</h2>'+profileHtml()+
-   '<h2 style="margin-top:20px">Metas</h2>'+goalsHtml()+
-   '<h2 style="margin-top:20px">Decisões</h2>'+decisionsHtml()+
-   '<h2 style="margin-top:20px">Teto saudável de gastos</h2><p class="empty" style="margin:0 0 8px">Percentual do salário que você aceita gastar no mês; o restante vai para reserva. Entre 50% e 95%.</p><div class="cr s3" style="grid-template-columns:120px auto 1fr"><input id="tp2" type="number" min="50" max="95" step="5" value="'+Math.round(TETO*100)+'" aria-label="Teto saudável em porcentagem"><span>% do salário</span></div>'+
+   '<h2>Outras receitas</h2>'+incomesHtml()+
    
-   // NOVO: Seção de Notificações
-   '<h2 style="margin-top:20px">Notificações Push</h2>'+
+   // GRUPO 2: PREFERÊNCIAS
+   '<div class="settings-group-title" style="margin-top:24px">Preferências</div>' +
+   '<h2>Perfil financeiro</h2>'+profileHtml()+
+   '<h2>Metas</h2>'+goalsHtml()+
+   '<h2>Decisões</h2>'+decisionsHtml()+
+   '<h2>Teto saudável de gastos</h2><p class="empty" style="margin:0 0 8px">Percentual do salário que você aceita gastar no mês; o restante vai para reserva. Entre 50% e 95%.</p><div class="cr s3" style="grid-template-columns:120px auto 1fr"><input id="tp2" type="number" min="50" max="95" step="5" value="'+Math.round(TETO*100)+'" aria-label="Teto saudável em porcentagem"><span>% do salário</span></div>'+
+   '<h2>Notificações Push</h2>'+
    '<p class="empty" style="margin:0 0 8px">Receba avisos de faturas, metas atingidas e teto de gastos.</p>'+
    '<div class="cr"><span>Permitir notificações no dispositivo</span><button id="btn-push" class="s">Ativar</button></div>'+
 
-   '<h2 style="margin-top:20px">Privacidade e bloqueio</h2>'+Lock.section()+'<h2 style="margin-top:20px">Banco online</h2>'+Cloud.section()+'<h2 style="margin-top:20px">Backup e restauração</h2>'+Backup.section();
+   // GRUPO 3: SISTEMA
+   '<div class="settings-group-title" style="margin-top:24px">Sistema e Segurança</div>' +
+   '<h2>Privacidade e bloqueio</h2>'+Lock.section()+
+   '<h2>Banco online</h2>'+Cloud.section()+
+   '<h2>Backup e restauração</h2>'+Backup.section();
   
   foldCfg();
+  
   const q=s=>$('cfgc').querySelectorAll(s);
   q('[data-rc]').forEach(el=>el.onchange=()=>renameCat(CATS[+el.dataset.rc],el.value));
   q('[data-dc]').forEach(b=>b.onclick=()=>delCat(CATS[+b.dataset.dc]));
@@ -72,7 +94,7 @@ function openCfg(){
   
   Lock.bind($('cfgc'));Cloud.bind($('cfgc'));Backup.bind($('cfgc'));
 
-  // NOVO: Lógica do Botão de Notificação
+  // Lógica do Botão de Notificação
   const btnPush = $('btn-push');
   if (btnPush) {
     if ('Notification' in window && Notification.permission === 'granted') {
