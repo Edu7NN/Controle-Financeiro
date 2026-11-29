@@ -15,7 +15,7 @@
 #ia-dlg .ia-header > div { display: flex !important; flex-direction: column !important; justify-content: center !important; }
 #ia-dlg .ia-header h2 { margin: 0 0 2px 0 !important; font-size: 18px !important; font-weight: 700 !important; color: var(--ink, #fff) !important; line-height: 1.2 !important; }
 #ia-dlg .ia-header .ia-status { font-size: 12px !important; color: #10B981 !important; display: block !important; line-height: 1 !important; }
-#ia-dlg .ia-header button.ia-close { width: auto !important; min-width: 70px !important; margin: 0 !important; padding: 8px 16px !important; background: transparent !important; border: 1px solid var(--glass-border, #2a3a36) !important; color: var(--ink, #fff) !important; border-radius: 8px !important; font-size: 13px !important; cursor: pointer !important; display: inline-block !important; flex-shrink: 0 !important; }
+#ia-dlg .ia-header button.ia-close { width: auto !important; min-width: 70px !important; margin: 0 !important; padding: 0 16px !important; height: 36px !important; background: transparent !important; border: 1px solid var(--glass-border, #2a3a36) !important; color: var(--ink, #fff) !important; border-radius: 8px !important; font-size: 13px !important; cursor: pointer !important; flex-shrink: 0 !important; }
 
 #ia-dlg .ia-msgs { flex-grow: 1 !important; overflow-y: auto !important; padding: 20px !important; display: flex !important; flex-direction: column !important; gap: 16px !important; scroll-behavior: smooth !important; margin: 0 !important; }
 #ia-dlg .ia-msg { max-width: 88% !important; padding: 14px 18px !important; border-radius: 20px !important; font-size: 15px !important; line-height: 1.5 !important; white-space: pre-wrap !important; word-wrap: break-word !important; display: block !important; margin: 0 !important; box-sizing: border-box !important; box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important; }
@@ -31,15 +31,14 @@
 
 #ia-dlg .ia-footer { padding: 16px 20px !important; padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; background: var(--sf, #12201e) !important; border-top: 1px solid var(--glass-border, #2a3a36) !important; flex-shrink: 0 !important; margin: 0 !important; }
 #ia-dlg .ia-input-row { display: flex !important; flex-direction: row !important; gap: 12px !important; align-items: center !important; width: 100% !important; margin: 0 !important; }
-#ia-dlg .ia-input-row input { flex-grow: 1 !important; flex-shrink: 1 !important; width: 100% !important; min-width: 0 !important; background: rgba(0,0,0,0.2) !important; border: 1px solid var(--glass-border, #2a3a36) !important; color: var(--ink, #fff) !important; padding: 14px 18px !important; border-radius: 24px !important; font-size: 15px !important; outline: none !important; margin: 0 !important; box-sizing: border-box !important; }
+#ia-dlg .ia-input-row input { flex-grow: 1 !important; flex-shrink: 1 !important; width: 100% !important; min-width: 0 !important; background: rgba(0,0,0,0.2) !important; border: 1px solid var(--glass-border, #2a3a36) !important; color: var(--ink, #fff) !important; padding: 0 18px !important; min-height: 48px !important; border-radius: 24px !important; font-size: 15px !important; outline: none !important; margin: 0 !important; box-sizing: border-box !important; }
 #ia-dlg .ia-input-row input:focus { border-color: var(--ac, #06B6D4) !important; }
 #ia-dlg .ia-input-row button { width: 48px !important; height: 48px !important; min-width: 48px !important; border-radius: 50% !important; background: var(--ac, #06B6D4) !important; color: #000 !important; border: none !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; padding: 0 !important; margin: 0 !important; transition: transform 0.1s, background 0.2s !important; }
 #ia-dlg .ia-input-row button svg { width: 20px !important; height: 20px !important; transform: translateX(-2px) translateY(1px) !important; }
 #ia-dlg .ia-input-row button:active { transform: scale(0.92) !important; }
-#ia-dlg .ia-input-row button:disabled { background: var(--ln, #2a3a36) !important; color: var(--mu, #888) !important; cursor: not-allowed !important; }
 #ia-dlg .ia-disclaimer { text-align: center !important; font-size: 11px !important; color: var(--mu, #888) !important; margin: 12px 0 0 0 !important; padding: 0 !important; line-height: 1.2 !important; }
 
-/* Leitura do Mês (Cards da IA) */
+/* Leitura do Mês */
 .ia-resumo { font-size: 15px; line-height: 1.5; margin: 0 0 16px; color: var(--ink, #eee); }
 .ia-pri-card { background: var(--sf, rgba(255,255,255,0.03)); border: 1px solid var(--glass-border, #2a3a36); border-left: 4px solid var(--wn, #F59E0B); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
 .ia-pri-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--ink, #fff); }
@@ -58,20 +57,19 @@
 @media (max-width: 600px) {
   #ia-dlg .ia-footer { padding: 12px 16px !important; padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; }
   #ia-dlg .ia-input-row { gap: 8px !important; }
-  #ia-dlg .ia-input-row input { padding: 12px 16px !important; }
+  #ia-dlg .ia-input-row input { padding: 0 16px !important; }
   #ia-dlg .ia-input-row button { margin-right: 4px !important; }
-  
   .ia-meta-box { flex-direction: column !important; gap: 8px !important; padding: 12px !important; }
   .ia-meta-item { background: rgba(0,0,0,0.2) !important; padding: 10px 12px !important; border-radius: 8px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; flex: none !important; }
   .ia-meta-item span { margin: 0 !important; }
 }
 
-/* Formatação de texto da IA (Negrito e Linhas) */
+/* Formatação de texto da IA */
 #ia-dlg .ia-msg.a strong { color: var(--ink, #fff); font-weight: 800; }
 #ia-dlg .ia-msg.a em { color: var(--mu, #888); }
 #ia-dlg .ia-msg.a br { content: ""; display: block; margin-bottom: 6px; }
 
-/* Skeleton Loader (Shimmer) */
+/* Skeleton Loader */
 @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
 .skeleton-box { background: rgba(255,255,255,0.05); background-image: linear-gradient(90deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.1) 40px, rgba(255,255,255,0.05) 80px); background-size: 1000px 100%; animation: shimmer 1.8s infinite linear; border-radius: 6px; }
 .skeleton-title { height: 20px; width: 60%; margin-bottom: 16px; }
