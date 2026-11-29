@@ -31,3 +31,52 @@ const pad2=n=>String(n).padStart(2,'0');
 const monthKey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1);
 const todayKey=()=>monthKey(new Date());
 const daysIn=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+
+// =========================================================
+// MÁSCARA DE MOEDA EM TEMPO REAL (INPUT MASK)
+// =========================================================
+
+// Função que faz a mágica acontecer
+function maskCurrency(input) {
+  let value = input.value;
+  
+  // Remove tudo que não for número
+  value = value.replace(/\D/g, "");
+  
+  // Se estiver vazio, deixa vazio
+  if (value === "") {
+    input.value = "";
+    return;
+  }
+  
+  // Transforma em centavos, formata com 2 casas decimais e troca ponto por vírgula
+  value = (Number(value) / 100).toFixed(2);
+  value = value.replace(".", ",");
+  
+  // Adiciona os pontos de milhar (ex: 1.500,00)
+  value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+  
+  // Atualiza o valor no input
+  input.value = value;
+}
+
+// Listener Global: Fica "ouvindo" a digitação em todos os campos de dinheiro do app
+document.addEventListener("input", function(e) {
+  // Lista de IDs de todos os inputs de valor no sistema
+  const moneyInputs = [
+    "vl",   // Novo Gasto
+    "ev",   // Editar Gasto
+    "ival", // Nova Receita
+    "gtg",  // Meta (Valor)
+    "gsv",  // Meta (Já Guardado)
+    "orv",  // Onboarding (Reserva)
+    "rp4",  // Perfil (Reserva)
+    "sv",   // Simulador
+    "sl"    // Salário (Tela Início)
+  ];
+
+  // Se o campo que o usuário está digitando for um da lista, aplica a máscara
+  if (moneyInputs.includes(e.target.id)) {
+    maskCurrency(e.target);
+  }
+});
