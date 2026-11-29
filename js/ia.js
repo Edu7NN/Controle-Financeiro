@@ -16,7 +16,7 @@
     return html;
   }
 
-  // NOVO: Função que gera o HTML do Skeleton Loader
+  // Função que gera o HTML do Skeleton Loader
   function renderSkeleton() {
     return `
       <div class="ia-pri-card" style="border-left-color: var(--ln);">
@@ -82,7 +82,6 @@
     const key = "ia.leitura." + mes;
     if (!forcar) { const cache = localStorage.getItem(key); if (cache) { try { return IA.renderLeitura(JSON.parse(cache)); } catch {} } }
     
-    // ALTERAÇÃO AQUI: Chama o Skeleton Loader em vez do texto "Lendo os fatos..."
     out.innerHTML = renderSkeleton();
     out.style.display = "block";
     
@@ -92,12 +91,14 @@
       localStorage.setItem(key, JSON.stringify(res.leitura));
       IA.renderLeitura(res.leitura, res.usage);
       
-      // Mostra o botão de ocultar
+      // Mostra o botão de ocultar e salva o estado como "aberto"
       const toggleBtn = $("#ia-toggle");
       if (toggleBtn) {
         toggleBtn.style.display = "inline-block";
         toggleBtn.textContent = "Ocultar";
       }
+      out.style.display = "block";
+      localStorage.setItem("ia_leitura_oculta", "false");
       
     } catch (e) { 
       out.innerHTML = '<p class="empty" style="color:var(--bd)">' + esc(e.message) + "</p>"; 
@@ -167,14 +168,27 @@
     const send = $("#ia-send"); if (send) send.addEventListener("click", () => IA.enviarChat($("#ia-in")?.value));
     const inp = $("#ia-in"); if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); IA.enviarChat(inp.value); } });
     
-    // Lógica do botão Ocultar/Mostrar Leitura
+    // Lógica do botão Ocultar/Mostrar Leitura com Memória
     const toggleBtn = $("#ia-toggle");
     const outDiv = $("#ia-out");
+    const isHidden = localStorage.getItem("ia_leitura_oculta") === "true";
+
     if (toggleBtn && outDiv) {
+      // Aplica o estado inicial salvo na memória
+      if (isHidden) {
+        outDiv.style.display = "none";
+        toggleBtn.textContent = "Mostrar";
+      } else {
+        outDiv.style.display = "block";
+        toggleBtn.textContent = "Ocultar";
+      }
+
+      // Evento de clique para alternar e salvar a escolha
       toggleBtn.addEventListener("click", () => {
-        const isHidden = outDiv.style.display === "none";
-        outDiv.style.display = isHidden ? "block" : "none";
-        toggleBtn.textContent = isHidden ? "Ocultar" : "Mostrar";
+        const nowHidden = outDiv.style.display !== "none";
+        outDiv.style.display = nowHidden ? "none" : "block";
+        toggleBtn.textContent = nowHidden ? "Mostrar" : "Ocultar";
+        localStorage.setItem("ia_leitura_oculta", nowHidden ? "true" : "false");
       });
     }
 
