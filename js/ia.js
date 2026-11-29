@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (n) => (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-  // NOVO: Função para formatar o Markdown básico da IA em HTML seguro
+  // Função para formatar o Markdown básico da IA em HTML seguro
   function formatarTextoIA(texto) {
     if (!texto) return "";
     let html = esc(texto);
@@ -14,6 +14,27 @@
     html = html.replace(/\*(.*?)\*/g, '<em>$1</em>'); // Itálico
     html = html.replace(/\n/g, '<br>'); // Quebra de linha
     return html;
+  }
+
+  // NOVO: Função que gera o HTML do Skeleton Loader
+  function renderSkeleton() {
+    return `
+      <div class="ia-pri-card" style="border-left-color: var(--ln);">
+        <div class="skeleton-box skeleton-title"></div>
+        <div class="skeleton-box skeleton-text"></div>
+        <div class="skeleton-box skeleton-text"></div>
+        <div class="skeleton-box skeleton-text short"></div>
+        <div class="skeleton-meta">
+          <div class="skeleton-box skeleton-meta-item"></div>
+          <div class="skeleton-box skeleton-meta-item"></div>
+          <div class="skeleton-box skeleton-meta-item"></div>
+        </div>
+      </div>
+      <div class="ia-pri-card" style="border-left-color: var(--ln);">
+        <div class="skeleton-box skeleton-title" style="width: 40%;"></div>
+        <div class="skeleton-box skeleton-text short" style="margin-bottom: 0;"></div>
+      </div>
+    `;
   }
 
   const cfg = () => {
@@ -60,7 +81,11 @@
     try { if (typeof window.mesExibido === 'function') mes = window.mesExibido(); } catch {}
     const key = "ia.leitura." + mes;
     if (!forcar) { const cache = localStorage.getItem(key); if (cache) { try { return IA.renderLeitura(JSON.parse(cache)); } catch {} } }
-    out.innerHTML = '<p class="empty">Lendo os fatos…</p>';
+    
+    // ALTERAÇÃO AQUI: Chama o Skeleton Loader em vez do texto "Lendo os fatos..."
+    out.innerHTML = renderSkeleton();
+    out.style.display = "block";
+    
     try {
       const facts = pseudonimizar(IA.buildFacts());
       const res = await IA.call({ mode: "leitura", facts });
@@ -73,9 +98,10 @@
         toggleBtn.style.display = "inline-block";
         toggleBtn.textContent = "Ocultar";
       }
-      out.style.display = "block";
       
-    } catch (e) { out.innerHTML = '<p class="empty" style="color:var(--bd)">' + esc(e.message) + "</p>"; }
+    } catch (e) { 
+      out.innerHTML = '<p class="empty" style="color:var(--bd)">' + esc(e.message) + "</p>"; 
+    }
   };
 
   IA.renderLeitura = function (l, usage) {
@@ -99,7 +125,6 @@
     texto = String(texto || "").trim(); if (!texto) return;
     const msgs = $("#ia-msgs"); if (!msgs) return;
     
-    // ALTERAÇÃO AQUI: Aplica a formatação HTML apenas nas mensagens da IA
     const add = (role, txt) => { 
       const b = document.createElement("div"); 
       b.className = "ia-msg " + (role === "user" ? "u" : role === "assistant" ? "a" : "s"); 
