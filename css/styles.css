@@ -151,24 +151,41 @@ details.flt summary { cursor: pointer; color: var(--ac); font-weight: 600; paddi
 details.flt summary::-webkit-details-marker { display: none; }
 .fl { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 
+/* ===== CORREÇÃO: SEÇÕES RECOLHÍVEIS (MAIS E DETALHES) ===== */
 details.more { padding: 0; margin-bottom: 20px; background: var(--sf); border: 1px solid var(--glass-border); border-radius: 20px; }
-details.more summary { padding: 20px 24px; cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; font-size: 15px; display: flex; justify-content: space-between; }
+details.more summary { padding: 20px 24px; cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; font-size: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid transparent; }
+details.more[open] summary { border-bottom-color: var(--glass-border); margin-bottom: 16px; }
 details.more summary::-webkit-details-marker { display: none; }
 details.more summary::after { content: '▾'; color: var(--mu); font-size: 12px; }
 details.more[open] summary::after { content: '▴'; }
-details.more > .kpis { padding: 0 24px; margin-bottom: 16px; }
-details.more #salbox { padding: 0 24px 24px; }
 
-/* ===== CORREÇÃO: ANÁLISES E TEXTOS ===== */
-.mgc { display: flex; flex-direction: column; gap: 24px; padding-top: 16px; }
-.sub { border-top: 1px solid var(--glass-border); padding-top: 24px; }
-.sub:first-child { border-top: none; padding-top: 0; }
+/* --- CORREÇÃO PARA "DETALHES E RECEITAS" (TELA INICIAL) --- */
+details.more > .kpis { padding: 0 24px 24px; gap: 16px; margin-bottom: 0; }
+details.more > .kpis .card { margin: 0; padding: 20px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.1); box-shadow: none; }
+details.more > .kpis small { font-size: 14px; margin-bottom: 6px; }
+details.more > .kpis strong { font-size: 22px; }
 
-/* Destaques em formato de Cartões */
+details.more #salbox { padding: 24px; border-top: 1px solid var(--glass-border); }
+details.more #salbox label { font-size: 15px; margin-bottom: 12px; color: var(--ink); }
+details.more #salbox .empty { margin-top: 8px !important; }
+
+details.more #incbox { padding: 24px; border-top: 1px solid var(--glass-border); }
+details.more #incbox h2 { font-size: 16px; margin-bottom: 12px; }
+details.more #incbox .empty { font-size: 14px; color: var(--mu); }
+details.more #incbox .cr { margin-top: 16px; }
+
+/* --- CORREÇÃO PARA "VER MAIS GRÁFICOS" E "SIMULADOR" (TELA ANÁLISES) --- */
+details.more > .mgc { padding: 0 24px 24px !important; }
+details.more .sub { padding: 24px 0 !important; border-top: 1px solid var(--glass-border); }
+details.more .sub:first-child { border-top: none; padding-top: 0 !important; }
+details.more .fs { gap: 16px !important; display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6; }
+
+/* Destaques e Timeline (Análises) */
+.mgc { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
 .hl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .hl li { background: rgba(255,255,255,0.02); padding: 16px; border-radius: 12px; border: 1px solid var(--glass-border); font-size: 14px; line-height: 1.6; color: var(--ink); }
 
-/* Linha do Tempo em formato de Cartões */
 .tlmsg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .tlmsg li { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px; font-size: 14px; line-height: 1.6; color: var(--ink); }
 .tlmsg li strong { font-size: 16px; color: var(--ac); display: block; margin-bottom: 4px; }
@@ -179,6 +196,10 @@ details.more #salbox { padding: 0 24px 24px; }
 .cb .cn { font-weight: 700; font-size: 15px; color: var(--ink); }
 .cb .vr { font-size: 13px; color: var(--mu); font-weight: 500; }
 .cb .cv2 { font-weight: 700; font-size: 15px; color: var(--ok); }
+
+@media (max-width: 720px) {
+  .fs { grid-template-columns: 1fr !important; gap: 20px !important; }
+}
 
 @media (min-width: 720px) {
   .kpis.k3 { grid-template-columns: repeat(3, 1fr); }
