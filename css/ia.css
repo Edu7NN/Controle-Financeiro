@@ -403,3 +403,67 @@
     margin: 0 !important;
   }
 }
+
+/* =========================================================
+   SKELETON LOADER (Efeito Shimmer na Leitura da IA)
+   ========================================================= */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.skeleton-box {
+  background: var(--ln, #e0e0e0);
+  background-image: linear-gradient(
+    90deg, 
+    var(--sf, #fff) 0px, 
+    var(--bg, #e0e0e0) 40px, 
+    var(--sf, #fff) 80px
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 1.8s infinite linear;
+  border-radius: 6px;
+}
+
+.skeleton-title {
+  height: 20px;
+  width: 60%;
+  margin-bottom: 16px;
+}
+
+.skeleton-text {
+  height: 14px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.skeleton-text.short {
+  width: 80%;
+  margin-bottom: 24px;
+}
+
+.skeleton-meta {
+  display: flex;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-meta-item {
+  height: 36px;
+  flex: 1;
+  border-radius: 4px;
+}
+
+/* Ajuste no modo escuro para o brilho ficar mais sutil */
+@media (prefers-color-scheme: dark) {
+  .skeleton-box {
+    background-image: linear-gradient(
+      90deg, 
+      var(--sf, #142624) 0px, 
+      var(--ln, #24403C) 40px, 
+      var(--sf, #142624) 80px
+    );
+  }
+}
