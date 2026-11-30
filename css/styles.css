@@ -77,7 +77,7 @@ h2 { font-size: 18px; font-weight: 700; margin: 0 0 16px; color: var(--ink); let
 .kpis { display: grid; gap: 12px; margin-bottom: 16px; }
 .kpis.k3 { grid-template-columns: repeat(2, 1fr); }
 .kpis.k3 .card:first-child { grid-column: 1 / -1; }
-.kpis .card { margin: 0; padding: 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; } /* Centralizado */
+.kpis .card { margin: 0; padding: 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .kpis small { color: var(--mu); font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
 .kpis strong { display: block; font-size: 20px; font-weight: 800; }
 .kpis.k3 .card:first-child strong { font-size: 26px; }
@@ -92,17 +92,56 @@ input, select { width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid v
 input:focus, select:focus { border-color: var(--ac); }
 label { display: block; font-size: 14px; color: var(--mu); margin-bottom: 8px; font-weight: 600; }
 
-/* ===== CORREÇÃO: MODAIS E FORMULÁRIOS ===== */
+/* ===== MODAIS E FORMULÁRIOS ===== */
 dialog { background: #0f172a; color: var(--ink); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; width: min(500px, calc(100% - 32px)); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); }
 dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); }
 dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: auto; }
 
 .f { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .f .w { grid-column: 1 / -1; }
+
+/* Container genérico de botões */
 .cr { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .cr > * { flex: 1; min-width: 120px; }
 .cr > button { flex: 0 0 auto; min-width: auto; }
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
+
+/* =========================================================
+   NOVO: BOTÕES DO MODAL DE EDIÇÃO
+   Empilhados no mobile, lado a lado no desktop
+   ========================================================= */
+dialog .cr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+dialog .cr button {
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  justify-content: center;
+}
+
+/* Botão de excluir com destaque vermelho */
+dialog .cr button.danger,
+dialog .cr button[style*="var(--bd)"] {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: var(--bd) !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+/* Botão fechar/secundário */
+dialog .cr button.s {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--mu);
+}
 
 .lh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
 .lh h2 { margin: 0; }
@@ -110,13 +149,13 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .opt { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 15px; margin: 12px 0; }
 input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(--ac); flex: 0 0 auto; }
 
-/* ===== CORREÇÃO: GASTOS DE OUTRAS PESSOAS (.orow) ===== */
+/* ===== GASTOS DE OUTRAS PESSOAS (.orow) ===== */
 .orow { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 16px 0; border-top: 1px solid var(--glass-border); align-items: center; }
 .orow b { font-size: 15px; color: var(--ink); }
 .orow span { font-size: 13px; color: var(--mu); text-align: right; }
 .orow strong { grid-column: 1 / -1; font-size: 15px; color: var(--ok); text-align: right; margin-top: 4px; background: rgba(16, 185, 129, 0.1); padding: 8px 12px; border-radius: 8px; }
 
-/* ===== CORREÇÃO: PAINEL DE SAÚDE (.pr) ===== */
+/* ===== PAINEL DE SAÚDE (.pr) ===== */
 .pr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--glass-border); }
 .pr:last-child { border-bottom: none; }
 .pr > .dot { display: none; }
@@ -129,7 +168,7 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
 .pr:has(.lv-warn) > span::before { background: var(--wn); }
 .pr:has(.lv-bad) > span::before { background: var(--bd); }
 
-/* ===== CORREÇÃO: OPÇÕES (Estilo iOS) ===== */
+/* ===== OPÇÕES (Estilo iOS) ===== */
 .settings-group-title { font-size: 12px; color: var(--mu); font-weight: 700; margin: 24px 0 8px 12px; text-transform: uppercase; letter-spacing: 0.5px; }
 .settings-group-title:first-child { margin-top: 0; }
 
@@ -145,14 +184,14 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
 .settings-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; background: rgba(255, 255, 255, 0.1); }
 
 /* =========================================================
-   CORREÇÃO 1: SELETOR DE PERÍODO (Mês, 3 meses, Ano...) 
+   SELETOR DE PERÍODO (Mês, 3 meses, Ano...)
    ========================================================= */
 .seg { 
   display: flex; 
   background: var(--sf); 
   border: 1px solid var(--glass-border); 
-  border-radius: 16px; /* Mais arredondado */
-  padding: 6px; /* Padding interno para dar respiro */
+  border-radius: 16px;
+  padding: 6px;
   margin-bottom: 16px; 
   gap: 6px; 
   width: 100%;
@@ -165,13 +204,13 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   border-radius: 10px; 
   min-height: 44px; 
   font-size: 13px; 
-  padding: 4px 8px; /* Permite quebrar linha se precisar */
+  padding: 4px 8px;
   line-height: 1.2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  white-space: normal; /* Impede que o texto vaze */
+  white-space: normal;
   text-align: center;
 }
 
@@ -182,13 +221,13 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
 }
 
 /* =========================================================
-   CORREÇÃO 2: LISTA DE GASTOS (Checkbox e Ícone)
+   LISTA DE GASTOS (Checkbox, ícone, nome, valor, menu)
    ========================================================= */
 .row {
   display: grid !important;
-  /* Colunas: Checkbox (24px) | Ícone (44px) | Nome (ocupa resto) | Valor (auto) | Menu (32px) */
-  grid-template-columns: 24px 44px minmax(0, 1fr) auto 32px !important;
-  gap: 12px !important;
+  /* Checkbox (28px) | Ícone (44px) | Nome (flex) | Valor (auto) | Menu (32px) */
+  grid-template-columns: 28px 44px minmax(0, 1fr) auto 32px !important;
+  gap: 16px !important;
   align-items: center !important;
   background: var(--sf) !important;
   border: 1px solid var(--glass-border) !important;
@@ -214,11 +253,11 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
-/* O Checkbox corrigido para não vazar */
+/* Checkbox maior, com respiro e nunca encolhe */
 .row .ck {
-  width: 20px !important;
-  height: 20px !important;
-  min-height: 20px !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
   border-radius: 6px !important;
   border: 2px solid var(--mu) !important;
   background: transparent !important;
@@ -226,12 +265,13 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   appearance: none !important;
   -webkit-appearance: none !important;
   position: relative !important;
-  margin: 0 !important; /* Zera margens para não empurrar */
+  margin: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   transition: all 0.2s !important;
-  flex-shrink: 0; /* Impede que ele diminua de tamanho */
+  flex-shrink: 0 !important;
+  padding: 2px !important;
 }
 
 .row .ck:checked {
@@ -247,11 +287,11 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   position: absolute !important;
 }
 
-/* Nome do Gasto */
+/* Nome do gasto */
 .row .nm {
   display: flex;
   flex-direction: column;
-  min-width: 0; /* Permite que o texto encolha */
+  min-width: 0;
 }
 
 .row .nm b {
@@ -397,10 +437,10 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
 .cb .cv2 { font-weight: 700; font-size: 15px; color: var(--ok); }
 
 /* =========================================================
-   MEDIA QUERIES (ADAPTAÇÃO PARA CELULAR)
+   MEDIA QUERIES - MOBILE (até 600px)
    ========================================================= */
 @media (max-width: 600px) {
-  /* Header centralizado */
+  /* Header empilhado */
   .hrow { flex-direction: column; align-items: flex-start; gap: 12px; }
   .hb { width: 100%; justify-content: space-between; }
   #bst { flex: 1; text-align: center; }
@@ -410,16 +450,19 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr { flex-direction: column; align-items: stretch; }
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
+
+  /* Botões do modal continuam empilhados */
+  dialog .cr { flex-direction: column; }
+  dialog .cr button { width: 100%; }
   
-  /* Lista de gastos adaptada para o celular (Valor desce) */
+  /* Lista de gastos no mobile: valor desce para segunda linha */
   .row {
-    grid-template-columns: 20px 40px minmax(0, 1fr) 28px !important;
-    gap: 10px !important;
+    grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
+    gap: 14px !important;
     padding: 14px !important;
   }
   .row-icon { width: 40px !important; height: 40px !important; font-size: 18px !important; }
   
-  /* O valor do gasto desce para a segunda linha, alinhado com o texto */
   .row > strong {
     grid-column: 3 / 4;
     grid-row: 2;
@@ -431,7 +474,7 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .row .nm b { font-size: 14px !important; }
   .row .nm small { font-size: 12px !important; }
   
-  /* Botões de exportação (Imagem 3) */
+  /* Botões gerais ocupam largura total */
   .card button { width: 100%; margin-bottom: 8px; }
   
   /* Gráficos e listas */
@@ -439,11 +482,26 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .kpis.k3 { grid-template-columns: 1fr; }
   .kpis.k3 .card:first-child { grid-column: auto; }
   
-  /* Tela de Saúde (Painel) - Centralizar */
+  /* Painel de Saúde centralizado */
   .pr { text-align: center; grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
   .pr > span { justify-content: center; }
   .pr > b { text-align: center; }
   .pr > small { text-align: center; margin-left: 0; }
+}
+
+/* =========================================================
+   MEDIA QUERIES - DESKTOP (a partir de 600px)
+   ========================================================= */
+@media (min-width: 600px) {
+  dialog .cr {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  dialog .cr button {
+    width: auto;
+    min-width: 120px;
+  }
 }
 
 @media (min-width: 720px) {
