@@ -107,15 +107,14 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   CORREÇÃO: BOTÕES DO MODAL DE EDIÇÃO (LAYOUT HÍBRIDO)
+   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL (TOTALMENTE RESPONSIVO)
    ========================================================= */
 dialog .cr {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important; /* Força 1 coluna no celular por padrão */
   gap: 10px !important;
   width: 100% !important;
   margin-top: 20px !important;
-  justify-content: flex-start !important;
 }
 
 dialog .cr button {
@@ -123,49 +122,34 @@ dialog .cr button {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 42px !important;
-  padding: 0 14px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 0 12px !important;
   border-radius: 10px !important;
   background: var(--ac) !important;
   color: #000 !important;
   font-weight: 700 !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
   text-align: center !important;
   transition: transform 0.1s !important;
-  
-  /* Largura base para os botões de ação */
-  flex: 1 1 auto !important; 
 }
 
 dialog .cr button:active {
   transform: scale(0.96) !important;
 }
 
-/* Primeira linha: Editar, Marcar como pago, Duplicar neste mês */
-dialog .cr button:nth-child(1),
-dialog .cr button:nth-child(2),
-dialog .cr button:nth-child(3) {
-  flex: 1 1 calc(33.333% - 10px) !important; /* Divide igualmente o espaço */
-}
-
-/* Segunda linha: Excluir e Fechar (lado a lado, ocupando metade) */
-dialog .cr button:nth-child(4),
-dialog .cr button:nth-child(5) {
-  flex: 1 1 calc(50% - 10px) !important; /* Divide o espaço em 2 */
-  margin-top: 4px !important; /* Respiro entre as linhas */
-}
-
 /* Estilo Excluir */
-dialog .cr button:nth-child(4) {
+dialog .cr button[style*="var(--bd)"],
+dialog .cr button.danger {
   background: rgba(239, 68, 68, 0.1) !important;
   color: var(--bd) !important;
   border: 1px solid rgba(239, 68, 68, 0.3) !important;
 }
 
 /* Estilo Fechar */
-dialog .cr button:nth-child(5) {
+dialog .cr button.s {
   background: transparent !important;
   color: var(--mu) !important;
   border: 1px solid var(--glass-border) !important;
@@ -472,22 +456,7 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
 
-  /* Botões do modal no celular: empilhados */
-  dialog .cr {
-    flex-direction: column !important;
-    align-items: stretch !important;
-  }
-  dialog .cr button,
-  dialog .cr button:nth-child(1),
-  dialog .cr button:nth-child(2),
-  dialog .cr button:nth-child(3),
-  dialog .cr button:nth-child(4),
-  dialog .cr button:nth-child(5) {
-    flex: none !important;
-    width: 100% !important;
-    margin-top: 0 !important;
-  }
-  
+  /* Lista de gastos no mobile: valor desce para segunda linha */
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
     gap: 14px !important;
@@ -522,28 +491,17 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - DESKTOP (a partir de 600px)
    ========================================================= */
 @media (min-width: 600px) {
-  /* Restaura o layout de linha na tela do PC (como na imagem) */
+  /* No desktop, os botões do modal ficam em 2 colunas */
   dialog .cr {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
+    grid-template-columns: 1fr 1fr !important;
+    align-items: stretch !important;
   }
   
+  /* Os 3 primeiros botões ocupam a linha inteira (span 2) */
   dialog .cr button:nth-child(1),
   dialog .cr button:nth-child(2),
   dialog .cr button:nth-child(3) {
-    flex: 1 1 calc(33.333% - 10px) !important;
-    width: auto !important;
-    margin-top: 0 !important;
-  }
-  
-  dialog .cr button:nth-child(4),
-  dialog .cr button:nth-child(5) {
-    flex: 1 1 calc(50% - 10px) !important;
-    width: auto !important;
-    margin-top: 4px !important;
+    grid-column: span 2 !important;
   }
 }
 
