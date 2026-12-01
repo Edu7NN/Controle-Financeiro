@@ -107,14 +107,13 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL (LAYOUT HÍBRIDO)
+   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL 
+   Usando display: block e margin-bottom para garantir o espaçamento
    ========================================================= */
 
-/* No celular, empilha TUDO em uma coluna */
+/* No celular, cada botão vira um bloco com espaçamento garantido */
 dialog .cr {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
+  display: block !important; /* Remove o flex que estava causando a bagunça */
   width: 100% !important;
   margin-top: 20px !important;
 }
@@ -136,6 +135,13 @@ dialog .cr button {
   box-sizing: border-box !important;
   text-align: center !important;
   transition: transform 0.1s !important;
+  
+  /* A MÁGICA ACONTECE AQUI: Margin-bottom em cada botão */
+  margin-bottom: 10px !important; 
+}
+
+dialog .cr button:last-child {
+  margin-bottom: 0 !important; /* Remove a margem do último botão */
 }
 
 dialog .cr button:active {
@@ -458,11 +464,6 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
 
-  /* Mantém o empilhamento total no celular */
-  dialog .cr {
-    flex-direction: column !important;
-  }
-  
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
     gap: 14px !important;
@@ -497,11 +498,15 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - DESKTOP (a partir de 600px)
    ========================================================= */
 @media (min-width: 600px) {
-  /* No desktop, desfaz o empilhamento e usa grid de 2 colunas */
+  /* No desktop, desfaz o block e usa grid para alinhar os botões */
   dialog .cr {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 10px !important;
+  }
+  
+  dialog .cr button {
+    margin-bottom: 0 !important; /* Remove a margem do mobile no desktop */
   }
   
   /* Os 3 primeiros botões ocupam a linha inteira (span 2) */
