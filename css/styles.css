@@ -107,14 +107,15 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL DE EDIÇÃO
+   CORREÇÃO: BOTÕES DO MODAL DE EDIÇÃO (LAYOUT HÍBRIDO)
    ========================================================= */
 dialog .cr {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
   gap: 10px !important;
   width: 100% !important;
   margin-top: 20px !important;
+  justify-content: flex-start !important;
 }
 
 dialog .cr button {
@@ -122,9 +123,8 @@ dialog .cr button {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 100% !important;
   min-height: 42px !important;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   border-radius: 10px !important;
   background: var(--ac) !important;
   color: #000 !important;
@@ -134,23 +134,27 @@ dialog .cr button {
   box-sizing: border-box !important;
   text-align: center !important;
   transition: transform 0.1s !important;
+  
+  /* Largura base para os botões de ação */
+  flex: 1 1 auto !important; 
 }
 
 dialog .cr button:active {
   transform: scale(0.96) !important;
 }
 
-/* Linha inteira para os 3 primeiros botões */
+/* Primeira linha: Editar, Marcar como pago, Duplicar neste mês */
 dialog .cr button:nth-child(1),
 dialog .cr button:nth-child(2),
 dialog .cr button:nth-child(3) {
-  grid-column: 1 / -1 !important;
+  flex: 1 1 calc(33.333% - 10px) !important; /* Divide igualmente o espaço */
 }
 
-/* Excluir e Fechar lado a lado (cada um ocupa 1 coluna) */
+/* Segunda linha: Excluir e Fechar (lado a lado, ocupando metade) */
 dialog .cr button:nth-child(4),
 dialog .cr button:nth-child(5) {
-  grid-column: span 1 !important;
+  flex: 1 1 calc(50% - 10px) !important; /* Divide o espaço em 2 */
+  margin-top: 4px !important; /* Respiro entre as linhas */
 }
 
 /* Estilo Excluir */
@@ -468,7 +472,21 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
 
-  /* Botões do modal: grid de 2 colunas já definido acima */
+  /* Botões do modal no celular: empilhados */
+  dialog .cr {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  dialog .cr button,
+  dialog .cr button:nth-child(1),
+  dialog .cr button:nth-child(2),
+  dialog .cr button:nth-child(3),
+  dialog .cr button:nth-child(4),
+  dialog .cr button:nth-child(5) {
+    flex: none !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+  }
   
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
@@ -504,26 +522,28 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - DESKTOP (a partir de 600px)
    ========================================================= */
 @media (min-width: 600px) {
+  /* Restaura o layout de linha na tela do PC (como na imagem) */
   dialog .cr {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: wrap !important;
-    justify-content: flex-end !important;
+    justify-content: flex-start !important;
     gap: 10px !important;
   }
   
-  dialog .cr button {
+  dialog .cr button:nth-child(1),
+  dialog .cr button:nth-child(2),
+  dialog .cr button:nth-child(3) {
+    flex: 1 1 calc(33.333% - 10px) !important;
     width: auto !important;
-    min-width: 110px !important;
-  }
-
-  /* Remove as regras de grid do mobile no desktop */
-  dialog .cr button:nth-child(n) {
-    grid-column: auto !important;
+    margin-top: 0 !important;
   }
   
-  /* Empurra o botão "Fechar" para a esquerda no desktop */
+  dialog .cr button:nth-child(4),
   dialog .cr button:nth-child(5) {
-    margin-right: auto !important;
+    flex: 1 1 calc(50% - 10px) !important;
+    width: auto !important;
+    margin-top: 4px !important;
   }
 }
 
