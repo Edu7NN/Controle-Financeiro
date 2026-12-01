@@ -110,30 +110,26 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
    CORREÇÃO DEFINITIVA: BOTÕES DO MODAL DE EDIÇÃO
    ========================================================= */
 dialog .cr {
-  display: flex !important;
-  flex-direction: column !important; /* Força empilhamento vertical */
-  gap: 12px !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
   width: 100% !important;
-  margin-top: 24px !important;
-  align-items: stretch !important;
+  margin-top: 20px !important;
 }
 
 dialog .cr button {
-  /* Reseta qualquer estilo inline ou herdado */
-  all: unset; 
-  
-  /* Reaplica os estilos base */
+  all: unset;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
-  min-height: 48px !important;
-  padding: 0 16px !important;
-  border-radius: 12px !important;
+  min-height: 42px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
   background: var(--ac) !important;
   color: #000 !important;
   font-weight: 700 !important;
-  font-size: 15px !important;
+  font-size: 13px !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
   text-align: center !important;
@@ -144,16 +140,28 @@ dialog .cr button:active {
   transform: scale(0.96) !important;
 }
 
-/* Botão de excluir */
-dialog .cr button.danger,
-dialog .cr button[style*="var(--bd)"] {
+/* Linha inteira para os 3 primeiros botões */
+dialog .cr button:nth-child(1),
+dialog .cr button:nth-child(2),
+dialog .cr button:nth-child(3) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Excluir e Fechar lado a lado (cada um ocupa 1 coluna) */
+dialog .cr button:nth-child(4),
+dialog .cr button:nth-child(5) {
+  grid-column: span 1 !important;
+}
+
+/* Estilo Excluir */
+dialog .cr button:nth-child(4) {
   background: rgba(239, 68, 68, 0.1) !important;
   color: var(--bd) !important;
   border: 1px solid rgba(239, 68, 68, 0.3) !important;
 }
 
-/* Botão fechar/secundário */
-dialog .cr button.s {
+/* Estilo Fechar */
+dialog .cr button:nth-child(5) {
   background: transparent !important;
   color: var(--mu) !important;
   border: 1px solid var(--glass-border) !important;
@@ -460,9 +468,7 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
 
-  /* Botões do modal continuam empilhados */
-  dialog .cr { flex-direction: column; }
-  dialog .cr button { width: 100%; }
+  /* Botões do modal: grid de 2 colunas já definido acima */
   
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
@@ -499,16 +505,25 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    ========================================================= */
 @media (min-width: 600px) {
   dialog .cr {
-    flex-direction: row !important;
+    display: flex !important;
     flex-wrap: wrap !important;
     justify-content: flex-end !important;
+    gap: 10px !important;
   }
+  
   dialog .cr button {
     width: auto !important;
     min-width: 110px !important;
   }
-  dialog .cr button.s {
-    margin-right: auto !important; /* Empurra o "Fechar" para a esquerda no PC */
+
+  /* Remove as regras de grid do mobile no desktop */
+  dialog .cr button:nth-child(n) {
+    grid-column: auto !important;
+  }
+  
+  /* Empurra o botão "Fechar" para a esquerda no desktop */
+  dialog .cr button:nth-child(5) {
+    margin-right: auto !important;
   }
 }
 
