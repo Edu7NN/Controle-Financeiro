@@ -107,13 +107,83 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL 
-   Usando display: block e margin-bottom para garantir o espaçamento
+   CORREÇÃO DEFINITIVA: MODAL DE AÇÕES DA LISTA (#rm / .mlist)
    ========================================================= */
 
-/* No celular, cada botão vira um bloco com espaçamento garantido */
+/* Container dos botões no modal */
+#rm .mlist {
+  display: grid !important;
+  grid-template-columns: 1fr !important; /* 1 coluna = empilhado no celular */
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: 20px !important;
+}
+
+/* Estilo base dos botões */
+#rm .mlist button {
+  all: unset;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 0 16px !important;
+  border-radius: 12px !important;
+  background: var(--ac) !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  transition: transform 0.1s !important;
+}
+
+#rm .mlist button:active {
+  transform: scale(0.96) !important;
+}
+
+/* Botões secundários (Excluir e Fechar) */
+#rm .mlist button.s {
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+
+/* Botão Excluir (vermelho) */
+#rm #rm-del {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: var(--bd) !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+/* =========================================================
+   DESKTOP: 2 colunas, "Fechar" na linha de baixo
+   ========================================================= */
+@media (min-width: 600px) {
+  #rm .mlist {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* Os 3 primeiros botões ocupam a linha inteira (span 2) */
+  #rm .mlist button:nth-child(1),
+  #rm .mlist button:nth-child(2),
+  #rm .mlist button:nth-child(3) {
+    grid-column: span 2 !important;
+  }
+
+  /* Excluir e Fechar ficam lado a lado */
+  #rm .mlist button:nth-child(4),
+  #rm .mlist button:nth-child(5) {
+    grid-column: span 1 !important;
+  }
+}
+
+/* =========================================================
+   CORREÇÃO: BOTÕES DO MODAL DE EDIÇÃO (LEGADO - dg)
+   ========================================================= */
 dialog .cr {
-  display: block !important; /* Remove o flex que estava causando a bagunça */
+  display: block !important;
   width: 100% !important;
   margin-top: 20px !important;
 }
@@ -135,20 +205,17 @@ dialog .cr button {
   box-sizing: border-box !important;
   text-align: center !important;
   transition: transform 0.1s !important;
-  
-  /* A MÁGICA ACONTECE AQUI: Margin-bottom em cada botão */
-  margin-bottom: 10px !important; 
+  margin-bottom: 10px !important;
 }
 
 dialog .cr button:last-child {
-  margin-bottom: 0 !important; /* Remove a margem do último botão */
+  margin-bottom: 0 !important;
 }
 
 dialog .cr button:active {
   transform: scale(0.96) !important;
 }
 
-/* Estilo Excluir */
 dialog .cr button[style*="var(--bd)"],
 dialog .cr button.danger {
   background: rgba(239, 68, 68, 0.1) !important;
@@ -156,11 +223,32 @@ dialog .cr button.danger {
   border: 1px solid rgba(239, 68, 68, 0.3) !important;
 }
 
-/* Estilo Fechar */
 dialog .cr button.s {
   background: transparent !important;
   color: var(--mu) !important;
   border: 1px solid var(--glass-border) !important;
+}
+
+/* =========================================================
+   CONTAINER DE AÇÕES DOS MODAIS (qd, idg, ob, gdg, rp)
+   ========================================================= */
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.dialog-actions button {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 600px) {
+  .dialog-actions button {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
 }
 
 .lh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
@@ -498,18 +586,27 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - DESKTOP (a partir de 600px)
    ========================================================= */
 @media (min-width: 600px) {
-  /* No desktop, desfaz o block e usa grid para alinhar os botões */
+  #rm .mlist {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  #rm .mlist button:nth-child(1),
+  #rm .mlist button:nth-child(2),
+  #rm .mlist button:nth-child(3) {
+    grid-column: span 2 !important;
+  }
+  #rm .mlist button:nth-child(4),
+  #rm .mlist button:nth-child(5) {
+    grid-column: span 1 !important;
+  }
+
   dialog .cr {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 10px !important;
   }
-  
   dialog .cr button {
-    margin-bottom: 0 !important; /* Remove a margem do mobile no desktop */
+    margin-bottom: 0 !important;
   }
-  
-  /* Os 3 primeiros botões ocupam a linha inteira (span 2) */
   dialog .cr button:nth-child(1),
   dialog .cr button:nth-child(2),
   dialog .cr button:nth-child(3) {
@@ -519,10 +616,4 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
 
 @media (min-width: 720px) {
   .kpis.k3 { grid-template-columns: repeat(3, 1fr); }
-  .kpis.k3 .card:first-child { grid-column: auto; }
-  .fl { flex-direction: row; }
-  .cb { flex-direction: row; gap: 16px; }
-  .cb .cbar { display: none; }
-  .cr { flex-direction: row; }
-  .f { grid-template-columns: 1fr 1fr; }
-}
+  .kpis.k3 .card
