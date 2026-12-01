@@ -36,7 +36,7 @@ body {
 main { 
   max-width: 1000px; 
   margin: 0 auto; 
-  padding: 24px 16px 160px 16px; /* Padding inferior para não esconder atrás do menu */
+  padding: 24px 16px 160px 16px;
 }
 
 /* ===== HEADER ===== */
@@ -100,35 +100,51 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .f { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .f .w { grid-column: 1 / -1; }
 
-/* Container genérico de botões */
+/* Container genérico de botões (Fora do modal) */
 .cr { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .cr > * { flex: 1; min-width: 120px; }
 .cr > button { flex: 0 0 auto; min-width: auto; }
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   NOVO: BOTÕES DO MODAL DE EDIÇÃO
-   Empilhados no mobile, lado a lado no desktop
+   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL DE EDIÇÃO
    ========================================================= */
 dialog .cr {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  margin-top: 24px;
+  display: flex !important;
+  flex-direction: column !important; /* Força empilhamento vertical */
+  gap: 12px !important;
+  width: 100% !important;
+  margin-top: 24px !important;
+  align-items: stretch !important;
 }
 
 dialog .cr button {
-  width: 100%;
-  margin: 0;
-  min-height: 48px;
-  font-size: 15px;
-  font-weight: 600;
-  border-radius: 12px;
-  justify-content: center;
+  /* Reseta qualquer estilo inline ou herdado */
+  all: unset; 
+  
+  /* Reaplica os estilos base */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 0 16px !important;
+  border-radius: 12px !important;
+  background: var(--ac) !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  transition: transform 0.1s !important;
 }
 
-/* Botão de excluir com destaque vermelho */
+dialog .cr button:active {
+  transform: scale(0.96) !important;
+}
+
+/* Botão de excluir */
 dialog .cr button.danger,
 dialog .cr button[style*="var(--bd)"] {
   background: rgba(239, 68, 68, 0.1) !important;
@@ -138,9 +154,9 @@ dialog .cr button[style*="var(--bd)"] {
 
 /* Botão fechar/secundário */
 dialog .cr button.s {
-  background: transparent;
-  border: 1px solid var(--glass-border);
-  color: var(--mu);
+  background: transparent !important;
+  color: var(--mu) !important;
+  border: 1px solid var(--glass-border) !important;
 }
 
 .lh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
@@ -225,7 +241,6 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
    ========================================================= */
 .row {
   display: grid !important;
-  /* Checkbox (28px) | Ícone (44px) | Nome (flex) | Valor (auto) | Menu (32px) */
   grid-template-columns: 28px 44px minmax(0, 1fr) auto 32px !important;
   gap: 16px !important;
   align-items: center !important;
@@ -253,7 +268,6 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
-/* Checkbox maior, com respiro e nunca encolhe */
 .row .ck {
   width: 22px !important;
   height: 22px !important;
@@ -287,7 +301,6 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
   position: absolute !important;
 }
 
-/* Nome do gasto */
 .row .nm {
   display: flex;
   flex-direction: column;
@@ -338,12 +351,10 @@ input[type=radio] { width: 20px; height: 20px; min-height: 0; accent-color: var(
 
 .row .mn:hover { background: rgba(255,255,255,0.1) !important; color: var(--ink) !important; }
 
-/* Efeito de Pago */
 .row.pd { opacity: 0.6 !important; }
 .row.pd .nm b { text-decoration: line-through !important; }
 .row.pd .row-icon { opacity: 0.5 !important; filter: grayscale(100%) !important; }
 
-/* Cores de Gestos (Swipe) */
 .row.sw-r { background: color-mix(in srgb,var(--ok) 30%,transparent) !important; }
 .row.sw-l { background: color-mix(in srgb,var(--bd) 30%,transparent) !important; }
 .row.sel { background: color-mix(in srgb,var(--ac) 12%,transparent) !important; border-color: var(--ac) !important; }
@@ -440,12 +451,10 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - MOBILE (até 600px)
    ========================================================= */
 @media (max-width: 600px) {
-  /* Header empilhado */
   .hrow { flex-direction: column; align-items: flex-start; gap: 12px; }
   .hb { width: 100%; justify-content: space-between; }
   #bst { flex: 1; text-align: center; }
   
-  /* Formulários empilhados */
   .f { grid-template-columns: 1fr; }
   .cr { flex-direction: column; align-items: stretch; }
   .cr.s3 { grid-template-columns: 1fr; }
@@ -455,7 +464,6 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   dialog .cr { flex-direction: column; }
   dialog .cr button { width: 100%; }
   
-  /* Lista de gastos no mobile: valor desce para segunda linha */
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
     gap: 14px !important;
@@ -474,15 +482,12 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .row .nm b { font-size: 14px !important; }
   .row .nm small { font-size: 12px !important; }
   
-  /* Botões gerais ocupam largura total */
   .card button { width: 100%; margin-bottom: 8px; }
   
-  /* Gráficos e listas */
   details.more .fs { grid-template-columns: 1fr !important; gap: 20px !important; }
   .kpis.k3 { grid-template-columns: 1fr; }
   .kpis.k3 .card:first-child { grid-column: auto; }
   
-  /* Painel de Saúde centralizado */
   .pr { text-align: center; grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
   .pr > span { justify-content: center; }
   .pr > b { text-align: center; }
@@ -494,13 +499,16 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    ========================================================= */
 @media (min-width: 600px) {
   dialog .cr {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
   }
   dialog .cr button {
-    width: auto;
-    min-width: 120px;
+    width: auto !important;
+    min-width: 110px !important;
+  }
+  dialog .cr button.s {
+    margin-right: auto !important; /* Empurra o "Fechar" para a esquerda no PC */
   }
 }
 
