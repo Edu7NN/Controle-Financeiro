@@ -107,11 +107,13 @@ dialog.wide { width: min(700px, calc(100% - 32px)); max-height: 90vh; overflow: 
 .cr.s3 { display: grid; grid-template-columns: 120px 1fr auto; }
 
 /* =========================================================
-   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL (TOTALMENTE RESPONSIVO)
+   CORREÇÃO DEFINITIVA: BOTÕES DO MODAL (LAYOUT HÍBRIDO)
    ========================================================= */
+
+/* No celular, empilha TUDO em uma coluna */
 dialog .cr {
-  display: grid !important;
-  grid-template-columns: 1fr !important; /* Força 1 coluna no celular por padrão */
+  display: flex !important;
+  flex-direction: column !important;
   gap: 10px !important;
   width: 100% !important;
   margin-top: 20px !important;
@@ -456,7 +458,11 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   .cr.s3 { grid-template-columns: 1fr; }
   .cr > button { width: 100%; }
 
-  /* Lista de gastos no mobile: valor desce para segunda linha */
+  /* Mantém o empilhamento total no celular */
+  dialog .cr {
+    flex-direction: column !important;
+  }
+  
   .row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 28px !important;
     gap: 14px !important;
@@ -491,10 +497,11 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
    MEDIA QUERIES - DESKTOP (a partir de 600px)
    ========================================================= */
 @media (min-width: 600px) {
-  /* No desktop, os botões do modal ficam em 2 colunas */
+  /* No desktop, desfaz o empilhamento e usa grid de 2 colunas */
   dialog .cr {
+    display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    align-items: stretch !important;
+    gap: 10px !important;
   }
   
   /* Os 3 primeiros botões ocupam a linha inteira (span 2) */
