@@ -164,7 +164,7 @@
         <section class="sub">
           <h2>E se eu comprar?</h2>
           <div class="fs">
-            <div><label for="sv">Valor (R$)</label><input id="sv" inputmode="decimal" placeholder="Ex.: 2.400,00"></div>
+            <div><label for="sv">Valor (R$)</label><input id="sv" inputmode="decimal" placeholder="Ex.: 2.400,00" autocomplete="off"></div>
             <div><label for="sk">Valor informado</label><select id="sk"><option value="t">Total da compra</option><option value="p">Por parcela</option></select></div>
             <div><label for="sn">Parcelas</label><input id="sn" type="number" min="1" max="72" value="1"></div>
             <div><label for="ss">Primeira parcela em</label><input id="ss" type="month"></div>
@@ -222,7 +222,7 @@
   <div class="f">
     <div class="w lh"><h2>Novo gasto</h2><button type="button" class="s sm" id="qinc">+ Receita</button></div>
     <div class="w"><label for="nm">Nome</label><input id="nm" list="nms" autocomplete="off" placeholder="Ex.: Gasolina, mercado, notebook"></div>
-    <div class="w"><label for="vl">Valor (R$)</label><input id="vl" inputmode="decimal" placeholder="0,00"></div>
+    <div class="w"><label for="vl">Valor (R$)</label><input id="vl" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
     <p class="empty w" id="cth" style="margin:0;font-size:13px"></p>
     <div class="w">
       <details id="mo">
@@ -252,8 +252,8 @@
       </details>
     </div>
     <p id="msg" class="empty w" role="status" style="margin:0"></p>
-    <div class="w" style="display:flex;gap:8px">
-      <button id="ad" style="flex:1">Adicionar</button>
+    <div class="w dialog-actions">
+      <button id="ad">Adicionar</button>
       <button class="s" id="qx">Cancelar</button>
     </div>
   </div>
@@ -265,7 +265,7 @@
     <div class="w"><h2 id="dt">Editar gasto</h2></div>
     <div class="w"><label for="en">Nome</label><input id="en"></div>
     <div><label for="ec">Categoria</label><select id="ec"></select></div>
-    <div><label for="ev" id="evl">Valor (R$)</label><input id="ev" inputmode="decimal"></div>
+    <div><label for="ev" id="evl">Valor (R$)</label><input id="ev" inputmode="decimal" autocomplete="off"></div>
     <div class="w" id="npw"><label for="enp">Número de parcelas</label><input id="enp" type="number" min="1" max="72"></div>
     <div class="w" id="npk" style="display:none">
       <label class="opt"><input type="radio" name="npm" value="p" checked> Manter o valor de cada parcela</label>
@@ -281,7 +281,7 @@
       <label class="opt"><input type="radio" name="scp" value="all"> Todos os meses, inclusive os anteriores</label>
     </div>
     <p id="em" class="empty w" role="status" style="margin:0"></p>
-    <div class="w" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="w dialog-actions">
       <button id="es">Salvar</button>
       <button class="s" id="ee">Encerrar recorrência</button>
       <button class="s" id="ex">Cancelar</button>
@@ -304,12 +304,12 @@
     <div class="w"><h2 id="idt" style="margin-top:0">Nova receita</h2></div>
     <div class="w"><label for="inm">Nome</label><input id="inm" autocomplete="off" placeholder="Ex.: 13º salário (1ª parcela), freela do site"></div>
     <div><label for="ity">Tipo</label><select id="ity"></select></div>
-    <div><label for="ival">Valor (R$)</label><input id="ival" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="ival">Valor (R$)</label><input id="ival" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
     <div><label for="ist">Mês</label><input id="ist" type="month"></div>
     <div><label for="irc">Repete?</label><select id="irc"><option value="u">Só neste mês</option><option value="r">Todo mês</option></select></div>
     <div class="w" id="iew" hidden><label for="ien">Repete até (opcional)</label><input id="ien" type="month"></div>
     <p id="imsg" class="empty w" role="status" style="margin:0"></p>
-    <div class="w" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="w dialog-actions">
       <button id="isv">Salvar</button>
       <button class="s" id="ixx">Cancelar</button>
       <button class="s" id="idel" hidden>Excluir</button>
@@ -323,8 +323,8 @@
     <div class="w"><h2 style="margin-top:0">Conhecendo você</h2><p class="empty" style="margin:0">Três respostas deixam os alertas e as metas mais certeiros. Leva 1 minuto e dá para mudar depois em Opções > Perfil financeiro.</p></div>
     <div><label for="oi">Sua renda é</label><select id="oi"></select></div>
     <div><label for="of">Seu foco agora</label><select id="of"></select></div>
-    <div class="w"><label for="orv">Quanto você já tem de reserva? (R$)</label><input id="orv" inputmode="decimal" placeholder="0,00"></div>
-    <div class="w" style="display:flex;gap:8px">
+    <div class="w"><label for="orv">Quanto você já tem de reserva? (R$)</label><input id="orv" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div class="w dialog-actions">
       <button id="osv">Salvar</button>
       <button class="s" id="odp">Depois</button>
     </div>
@@ -336,11 +336,11 @@
   <div class="f">
     <div class="w"><h2 id="gdt" style="margin-top:0">Nova meta</h2></div>
     <div class="w"><label for="gnm">Nome</label><input id="gnm" autocomplete="off" placeholder="Ex.: Viagem, entrada do carro"></div>
-    <div><label for="gtg">Valor da meta (R$)</label><input id="gtg" inputmode="decimal" placeholder="0,00"></div>
-    <div><label for="gsv">Já guardado (R$)</label><input id="gsv" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="gtg">Valor da meta (R$)</label><input id="gtg" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div><label for="gsv">Já guardado (R$)</label><input id="gsv" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
     <div class="w"><label for="gdl">Prazo (opcional)</label><input id="gdl" type="month"></div>
     <p id="gmsg" class="empty w" role="status" style="margin:0"></p>
-    <div class="w" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="w dialog-actions">
       <button id="gsave">Salvar</button>
       <button class="s" id="gcancel">Cancelar</button>
       <button class="s" id="gdel" hidden>Excluir</button>
@@ -348,14 +348,14 @@
   </div>
 </dialog>
 
-<!-- DIALOG: AÇÕES DA LISTA -->
+<!-- DIALOG: AÇÕES DA LISTA (MODAL DE EDIÇÃO / AÇÕES) -->
 <dialog id="rm" class="sheet">
   <h2 id="rmt" style="margin-top:0"></h2>
   <div class="mlist">
     <button id="rm-edit">Editar</button>
     <button id="rm-pay"></button>
     <button id="rm-dup">Duplicar neste mês</button>
-    <button id="rm-del" class="s"></button>
+    <button id="rm-del" class="s">Excluir</button>
     <button id="rm-x" class="s">Fechar</button>
   </div>
 </dialog>
@@ -364,11 +364,11 @@
 <dialog id="rp" class="wide">
   <h2 id="rpt" style="margin-top:0">Relatório do mês</h2>
   <img id="rpi" alt="Relatório do mês" style="width:100%;border-radius:10px;border:1px solid var(--ln)">
-  <div class="cr" style="grid-template-columns:1fr 1fr;margin-top:12px">
+  <div class="dialog-actions" style="margin-top:12px">
     <button id="rpi2">Imagem (PNG)</button>
     <button id="rpp">PDF</button>
   </div>
-  <button class="s" id="rpx" style="width:100%">Fechar</button>
+  <button class="s" id="rpx" style="width:100%;margin-top:10px">Fechar</button>
 </dialog>
 
 <dialog id="cld"><div id="cldc"></div></dialog>
