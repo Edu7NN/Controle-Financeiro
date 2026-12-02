@@ -614,6 +614,55 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   }
 }
 
+/* =========================================================
+   BOTÃO DE MICROFONE (VOICE INPUT)
+   ========================================================= */
+.btn-mic {
+  position: absolute;
+  right: 8px;
+  bottom: 8px; /* Alinha com o input */
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  min-height: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--mu);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.btn-mic:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--ink);
+}
+
+/* Animação quando estiver gravando */
+.btn-mic.recording {
+  color: #fff;
+  background: var(--bd);
+  border-color: var(--bd);
+  animation: mic-pulse 1.2s infinite;
+}
+
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Prevenir que o ícone seja clicado acidentalmente se o input estiver desabilitado */
+.btn-mic[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 @media (min-width: 720px) {
   .kpis.k3 { grid-template-columns: repeat(3, 1fr); }
   .kpis.k3 .card
+
+   
