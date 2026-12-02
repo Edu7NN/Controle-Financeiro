@@ -1,4 +1,4 @@
-/* js/voice.js — Ditado por voz inteligente */
+/* js/voice.js — Ditado por voz inteligente (Resolve Nubank e Categoria) */
 document.addEventListener('DOMContentLoaded', () => {
   const btnMic = document.getElementById('btn-mic');
   if (!btnMic) return;
@@ -20,10 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isRecording) {
       recognition.stop();
     } else {
-      // Limpa os campos antes de ditar
       document.getElementById('nm').value = '';
       document.getElementById('vl').value = '';
-      // Volta o cartão para a opção padrão (vazio)
+      document.getElementById('ct').value = ''; 
       const cdSelect = document.getElementById('cd');
       if (cdSelect) cdSelect.value = '';
       
@@ -43,9 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   recognition.onerror = (event) => {
     console.warn('Erro de voz:', event.error);
-    if (event.error === 'not-allowed') {
-      alert('Permita o acesso ao microfone nas configurações do seu navegador.');
-    }
+    if (event.error === 'not-allowed') alert('Permita o acesso ao microfone nas configurações do seu navegador.');
     isRecording = false;
     btnMic.classList.remove('recording');
   };
@@ -54,72 +51,66 @@ document.addEventListener('DOMContentLoaded', () => {
     const text = event.results[0][0].transcript;
     if (!text) return;
 
-    let textoLimpo = text;
+    let textoLimpo = text.toLowerCase(); // Tudo minúsculo para facilitar a busca
 
-    // 1. EXTRAI O VALOR (encontra o primeiro número)
-    const matchValor = textoLimpo.match(/(\d+(?:[.,]\d{1,2})?)/);
+    // 1. EXTRAI O VALOR
     let valor = "";
+    const matchValor = textoLimpo.match(/(\d+(?:[.,]\d{1,2})?)/);
     if (matchValor) {
       valor = matchValor[1];
-      textoLimpo = textoLimpo.replace(matchValor[0], ''); // Remove o número do texto
+      textoLimpo = textoLimpo.replace(matchValor[0], ''); // Remove o número
     }
 
-    // 2. EXTRAI O CARTÃO (procura o nome de algum cartão cadastrado)
+    // 2. EXTRAI O CARTÃO (Com tratamento para erros de voz)
     let cardId = "";
     if (window.S && window.S.cards) {
       for (let c of window.S.cards) {
-        // Cria uma expressão regular para buscar o nome do cartão ignorando maiúsculas/minúsculas
-        const regexCard = new RegExp(c.name, 'gi');
-        if (regexCard.test(textoLimpo)) {
+        const cardName = c.name.toLowerCase();
+        // Se o usuário falou o nome exato OU se o celular entendeu "no banco" (erro comum do Nubank)
+        if (textoLimpo.includes(cardName) || 
+           (cardName.includes('nubank') && textoLimpo.includes('no banco')) ||
+           (cardName.includes('nubank') && textoLimpo.includes('nu bank'))) {
+          
           cardId = c.id;
-          textoLimpo = textoLimpo.replace(regexCard, ''); // Remove o nome do cartão
-          textoLimpo = textoLimpo.replace(/(cartão|card)/gi, ''); // Remove a palavra "cartão"
+          // Remove o nome do cartão da frase
+          textoLimpo = textoLimpo.replace(new RegExp(cardName, 'g'), '');
+          textoLimpo = textoLimpo.replace(/(no banco|nu bank|cartão|card)/g, '');
+          break;
         }
       }
     }
 
-    // 3. LIMPA O NOME (remove palavras soltas e espaços extras)
+    // 3. LIMPA O NOME (Remove "no valor de", "reais", etc)
     let nome = textoLimpo
-      .replace(/(no valor de|valor|por|reais|real|r\$)/gi, '')
+      .replace(/(no valor de|valor|por|reais|real|r\$|de|com)/g, '')
       .replace(/\s+/g, ' ') // Remove espaços duplos
       .trim();
       
-    // Remove "de" se ficou sobrando no começo ou no fim
-    if (nome.toLowerCase().startsWith('de ')) nome = nome.substring(3);
-    if (nome.toLowerCase().endsWith(' de')) nome = nome.substring(0, nome.length - 3);
-    
-    // Deixa a primeira letra maiúscula
-    if (nome.length > 0) {
-      nome = nome.charAt(0).toUpperCase() + nome.slice(1);
-    }
+    if (nome.length > 0) nome = nome.charAt(0).toUpperCase() + nome.slice(1);
 
-    // 4. PREENCHE OS CAMPOS
+    // 4. PREENCHE OS CAMPOS E AVISA O SEU SISTEMA
     const nmInput = document.getElementById('nm');
     const vlInput = document.getElementById('vl');
     const cdSelect = document.getElementById('cd');
 
-    if (nmInput) {
+    if (nmInput && nome) {
       nmInput.value = nome;
-      // Dispara o evento 'input' para o seu sistema tentar adivinhar a categoria automaticamente
-      nmInput.dispatchEvent(new Event('input'));
+      // Força o seu sistema a rodar a categorização automática e validação
+      nmInput.dispatchEvent(new Event('input', { bubbles: true }));
+      nmInput.dispatchEvent(new Event('change', { bubbles: true }));
     }
     
     if (vlInput && valor) {
       vlInput.value = valor.replace('.', ',');
+      vlInput.dispatchEvent(new Event('input', { bubbles: true }));
+      vlInput.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    // Se encontrou o cartão, seleciona ele no dropdown
     if (cdSelect && cardId) {
       cdSelect.value = cardId;
-      // Dispara o evento 'change' caso o seu sistema precise atualizar algo na tela
-      cdSelect.dispatchEvent(new Event('change'));
+      cdSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    // Foca no campo de valor ou nome
-    if (valor && vlInput) {
-      vlInput.focus();
-    } else if (nmInput) {
-      nmInput.focus();
-    }
+    if (nmInput) nmInput.focus();
   };
 });
