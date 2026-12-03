@@ -1,22 +1,18 @@
 /* Tela principal: indicador de saúde, indicadores, lista do mês e análise */
 var TAB='in';
 
-// 1. Função que desenha o gradiente do gráfico (Essa era a que estava faltando!)
 function gaugeBg(){
   const t=Math.round(TETO*100),lo=t-20,hi=Math.min(t+15,95);
   return 'linear-gradient(90deg,var(--ok) 0 '+lo+'%,color-mix(in srgb,var(--ok) 55%,var(--wn)) '+lo+'% '+t+'%,var(--wn) '+t+'% '+hi+'%,var(--bd) '+hi+'% 100%)';
 }
 
 function render(){
-  // Proteção: se os elementos não existirem na tela atual, não quebra o código
-  if(!document.getElementById('ml')) return;
-
   $('ml').textContent=lab(cur);$('tt').textContent=Math.round(TETO*100);
   
-  // 2. Cálculo da saúde
+  // 1. Cálculo da saúde
   const h=health(cur),c='var(--'+(h.lv==='none'?'mu':h.lv)+')',all=rows(cur),rs=all.filter(r=>!r.who);
   
-  // 3. NOVO: FUNDO REATIVO (EMOTIONAL UI)
+  // 2. NOVO: FUNDO REATIVO (EMOTIONAL UI)
   document.body.setAttribute('data-health', h.lv || 'none');
   
   const salVal=S.salary[cur]!==undefined?S.salary[cur]:baseSal(cur);
@@ -32,7 +28,7 @@ function render(){
   
   // --- INÍCIO DA LÓGICA DO SALDO DEVEDOR ---
   const faltaPagar = h.g - pg;
-  const tetoValor = h.s * TETO; 
+  const tetoValor = h.s * TETO; // Valor do teto (ex: 70% da receita)
   
   let faltaColor = 'ok';
   let faltaIcon = '🛡️';
@@ -45,12 +41,12 @@ function render(){
     faltaClass = 'debt-ok';
     faltaMsg = 'Tudo pago!';
   } else if (faltaPagar > tetoValor) {
-    faltaColor = 'bd';
+    faltaColor = 'bd'; // Vermelho
     faltaIcon = '🚨';
     faltaClass = 'debt-danger';
     faltaMsg = 'Acima do teto';
   } else if (faltaPagar > (tetoValor * 0.5)) {
-    faltaColor = 'wn';
+    faltaColor = 'wn'; // Amarelo
     faltaIcon = '⚠️';
     faltaClass = 'debt-warn';
     faltaMsg = 'Atenção';
@@ -72,40 +68,29 @@ function render(){
     ['Gastos',R(h.g)],
     ['Saldo previsto',R(saldo),h.s?(saldo<0?'bd':'ok'):''],
     ['Já pago',R(pg)],
-    { custom: faltaPagarHTML }, 
+    { custom: faltaPagarHTML }, // Injeta o HTML customizado aqui
     ['Saldo real',R(real),h.s?(real<0?'bd':'ok'):'']
   ];
 
+  // A função kc verifica se é um KPI customizado
   const kc=k=> {
     if (k.custom) return k.custom;
     return '<div class="card"><small>'+k[0]+'</small><strong'+(k[2]?' style="color:var(--'+k[2]+')"':'')+'>'+k[1]+'</strong></div>';
   };
 
-  // Atualiza a tela apenas se os elementos existirem (para não quebrar em outras abas)
-  if($('k3')) $('k3').innerHTML=[kp[2],kp[4],kp[5]].map(kc).join('');
-  if($('kpis')) $('kpis').innerHTML=[kp[0],kp[1],kp[3]].map(kc).join('');
+  $('k3').innerHTML=[kp[2],kp[4],kp[5]].map(kc).join('');
+  $('kpis').innerHTML=[kp[0],kp[1],kp[3]].map(kc).join('');
   
   const ot=all.filter(r=>r.who),by2={};
   ot.forEach(r=>{const o=by2[r.who]||(by2[r.who]={t:0,p:0});o.t+=r.val;if(S.paid[r.id+'|'+cur])o.p+=r.val});
+  $('oth').hidden=!ot.length;
+  $('oth').innerHTML=ot.length?'<h2>Gastos de outras pessoas</h2><p class="empty" style="margin:-6px 0 6px;font-size:13px">Não entram nos seus totais. Marque como reembolsado quando a pessoa pagar.</p>'+Object.entries(by2).map(([n,o])=>'<div class="orow"><b>'+esc(n)+'</b><span>Total '+R(o.t)+'</span><span>Reembolsado '+R(o.p)+'</span><strong>A receber '+R(o.t-o.p)+'</strong></div>').join(''):'';
+  $('pp').innerHTML=[...new Set(S.items.flatMap(i=>[i.who,...Object.values(i.ov||{}).map(o=>o.who)]).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
   
-  if($('oth')) {
-    $('oth').hidden=!ot.length;
-    $('oth').innerHTML=ot.length?'<h2>Gastos de outras pessoas</h2><p class="empty" style="margin:-6px 0 6px;font-size:13px">Não entram nos seus totais. Marque como reembolsado quando a pessoa pagar.</p>'+Object.entries(by2).map(([n,o])=>'<div class="orow"><b>'+esc(n)+'</b><span>Total '+R(o.t)+'</span><span>Reembolsado '+R(o.p)+'</span><strong>A receber '+R(o.t-o.p)+'</strong></div>').join(''):'';
-  }
+  renderList(all);
+  insights(h,rs);
   
-  if($('pp')) {
-    $('pp').innerHTML=[...new Set(S.items.flatMap(i=>[i.who,...Object.values(i.ov||{}).map(o=>o.who)]).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
-  }
-  
-  if(typeof renderList==='function') renderList(all);
-  if(typeof insights==='function') insights(h,rs);
-  
-  if(TAB==='an'){
-    if(typeof charts==='function') charts(h,rs);
-    if(typeof renderAn==='function') renderAn(h,rs);
-    if(typeof sim==='function') sim();
-  }
-  
+  if(TAB==='an'){charts(h,rs);renderAn(h,rs);sim()}
   if(typeof renderChips==='function')renderChips();
   if(typeof renderInc==='function')renderInc();
   if(typeof renderDiag==='function')renderDiag();
@@ -113,10 +98,7 @@ function render(){
 
 function insights(h,rs){
   const L=[];
-  if(!rs.length){
-    if($('ins')) $('ins').innerHTML='<li class="empty" style="list-style:none">Adicione gastos para ver a análise.</li>';
-    return;
-  }
+  if(!rs.length){$('ins').innerHTML='<li class="empty" style="list-style:none">Adicione gastos para ver a análise.</li>';return}
   const by={};rs.forEach(r=>by[r.cat]=(by[r.cat]||0)+r.val);
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
   L.push('Maior peso: <b>'+esc(top[0])+'</b>, com '+R(top[1])+' ('+Math.round(top[1]/h.g*100)+'% dos gastos).');
@@ -134,6 +116,5 @@ function insights(h,rs){
   }
   const end=rs.filter(r=>r.n>1&&r.k===r.n);
   if(end.length)L.push('Última parcela neste mês: '+end.map(r=>esc(r.name)).join(', ')+'. Libera '+R(end.reduce((a,r)=>a+r.val,0))+' por mês depois.');
-  
-  if($('ins')) $('ins').innerHTML=L.map(x=>'<li>'+x+'</li>').join('');
+  $('ins').innerHTML=L.map(x=>'<li>'+x+'</li>').join('');
 }
