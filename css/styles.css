@@ -24,7 +24,8 @@
 
 body { 
   margin: 0; 
-  background: var(--bg-gradient); 
+  /* Alterado para fundo sólido para a Aura funcionar */
+  background: #0B1120; 
   background-attachment: fixed; 
   color: var(--ink); 
   font: 400 15px/1.6 Inter, system-ui, sans-serif; 
@@ -455,6 +456,61 @@ details.more .sub > p.empty { margin: 8px 0 16px 0 !important; line-height: 1.6;
   0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.4)); }
   50% { transform: scale(1.2); filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.8)); }
   100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.4)); }
+}
+
+/* =========================================================
+   EMOTIONAL UI - FUNDO REATIVO À SAÚDE FINANCEIRA
+   ========================================================= */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: background 1.5s ease, opacity 1.5s ease;
+  will-change: transform, opacity;
+}
+
+/* Estado 1: Tudo pago / Sobrando dinheiro (Verde/Ciano) */
+body[data-health="ok"]::before {
+  background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.15) 0%, transparent 60%);
+  animation: breath-ok 5s infinite alternate ease-in-out;
+}
+
+/* Estado 2: Atenção / Na média (Amarelo/Laranja) */
+body[data-health="warn"]::before {
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 60%);
+  animation: breath-warn 3.5s infinite alternate ease-in-out;
+}
+
+/* Estado 3: Estourou o teto / Perigo (Vermelho) */
+body[data-health="bad"]::before {
+  background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.18) 0%, transparent 60%);
+  animation: breath-bad 2.5s infinite alternate ease-in-out;
+}
+
+/* Estado 0: Começo do mês / Sem dados (Cinza neutro) */
+body[data-health="none"]::before {
+  background: radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.05) 0%, transparent 60%);
+}
+
+/* ===== ANIMAÇÕES DA AURA ===== */
+@keyframes breath-ok {
+  0% { opacity: 0.6; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes breath-warn {
+  0% { opacity: 0.7; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes breath-bad {
+  0% { opacity: 0.8; transform: scale(0.95); filter: brightness(1); }
+  100% { opacity: 1; transform: scale(1.15); filter: brightness(1.3); }
+}
+
+/* Para evitar que a animação fique pesada em telas de PC */
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
 }
 
 @media (min-width: 720px) {
