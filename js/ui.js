@@ -1,32 +1,23 @@
 /* Tela principal: indicador de saúde, indicadores, lista do mês e análise */
 var TAB='in';
-
 function gaugeBg(){
   const t=Math.round(TETO*100),lo=t-20,hi=Math.min(t+15,95);
   return 'linear-gradient(90deg,var(--ok) 0 '+lo+'%,color-mix(in srgb,var(--ok) 55%,var(--wn)) '+lo+'% '+t+'%,var(--wn) '+t+'% '+hi+'%,var(--bd) '+hi+'% 100%)';
 }
-
 function render(){
   $('ml').textContent=lab(cur);$('tt').textContent=Math.round(TETO*100);
-  
-  // 1. Cálculo da saúde
   const h=health(cur),c='var(--'+(h.lv==='none'?'mu':h.lv)+')',all=rows(cur),rs=all.filter(r=>!r.who);
-  
-  // 2. NOVO: FUNDO REATIVO (EMOTIONAL UI)
-  document.body.setAttribute('data-health', h.lv || 'none');
-  
   const salVal=S.salary[cur]!==undefined?S.salary[cur]:baseSal(cur);
   $('hero').style.setProperty('--c',c);
   $('hero').innerHTML='<div><p class="verdict">'+h.t+'</p><p>'+h.d+'</p>'+
    '<div class="gauge" style="background:'+gaugeBg()+'"><i style="left:'+Math.min(h.p*100,100)+'%"></i></div><div class="scale" style="position:relative"><span>0%</span><span style="position:absolute;left:'+Math.round(TETO*100)+'%;transform:translateX(-50%)">teto '+Math.round(TETO*100)+'%</span><span>100%</span></div></div>';
-  
   $('salbox').innerHTML='<label for="sl">Salário em '+lab(cur)+'</label><input id="sl" type="'+(PRIV?'password':'text')+'" inputmode="decimal" value="'+(salVal?String(salVal).replace('.',','):'')+'" placeholder="0,00"><p class="empty" style="margin:6px 0 0;font-size:13px">Vale também para os meses seguintes. Apague o campo para remover.</p>';
   $('sl').onchange=e=>{const v=parseFloat(e.target.value.replace(/\./g,'').replace(',','.'));if(e.target.value.trim()===''){withUndo('Salário removido',()=>{delete S.salary[cur]});return}if(isNaN(v)||v<0)return;S.salary[cur]=v;save();render()};
   
   const saldo=h.s-h.g;
   const pg=rs.filter(r=>S.paid[r.id+'|'+cur]).reduce((a,r)=>a+r.val,0),real=h.s-pg;
   
-  // --- INÍCIO DA LÓGICA DO SALDO DEVEDOR ---
+  // --- INÍCIO DA NOVA LÓGICA DO SALDO DEVEDOR ---
   const faltaPagar = h.g - pg;
   const tetoValor = h.s * TETO; // Valor do teto (ex: 70% da receita)
   
@@ -61,7 +52,7 @@ function render(){
       </strong>
     </div>
   `;
-  // --- FIM DA LÓGICA ---
+  // --- FIM DA NOVA LÓGICA ---
 
   const kp=[
     ['Receita',R(h.s)],
@@ -72,7 +63,7 @@ function render(){
     ['Saldo real',R(real),h.s?(real<0?'bd':'ok'):'']
   ];
 
-  // A função kc verifica se é um KPI customizado
+  // A função kc agora verifica se é um KPI customizado
   const kc=k=> {
     if (k.custom) return k.custom;
     return '<div class="card"><small>'+k[0]+'</small><strong'+(k[2]?' style="color:var(--'+k[2]+')"':'')+'>'+k[1]+'</strong></div>';
@@ -80,17 +71,13 @@ function render(){
 
   $('k3').innerHTML=[kp[2],kp[4],kp[5]].map(kc).join('');
   $('kpis').innerHTML=[kp[0],kp[1],kp[3]].map(kc).join('');
-  
   const ot=all.filter(r=>r.who),by2={};
   ot.forEach(r=>{const o=by2[r.who]||(by2[r.who]={t:0,p:0});o.t+=r.val;if(S.paid[r.id+'|'+cur])o.p+=r.val});
   $('oth').hidden=!ot.length;
   $('oth').innerHTML=ot.length?'<h2>Gastos de outras pessoas</h2><p class="empty" style="margin:-6px 0 6px;font-size:13px">Não entram nos seus totais. Marque como reembolsado quando a pessoa pagar.</p>'+Object.entries(by2).map(([n,o])=>'<div class="orow"><b>'+esc(n)+'</b><span>Total '+R(o.t)+'</span><span>Reembolsado '+R(o.p)+'</span><strong>A receber '+R(o.t-o.p)+'</strong></div>').join(''):'';
   $('pp').innerHTML=[...new Set(S.items.flatMap(i=>[i.who,...Object.values(i.ov||{}).map(o=>o.who)]).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
-  
   renderList(all);
-  insights(h,rs);
-  
-  if(TAB==='an'){charts(h,rs);renderAn(h,rs);sim()}
+  insights(h,rs);if(TAB==='an'){charts(h,rs);renderAn(h,rs);sim()}
   if(typeof renderChips==='function')renderChips();
   if(typeof renderInc==='function')renderInc();
   if(typeof renderDiag==='function')renderDiag();
