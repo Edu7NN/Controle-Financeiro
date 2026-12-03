@@ -1,12 +1,11 @@
-/* Tela principal: indicador de saúde, indicadores, lista do mês e análise */
-var TAB='in';
-function gaugeBg(){
-  const t=Math.round(TETO*100),lo=t-20,hi=Math.min(t+15,95);
-  return 'linear-gradient(90deg,var(--ok) 0 '+lo+'%,color-mix(in srgb,var(--ok) 55%,var(--wn)) '+lo+'% '+t+'%,var(--wn) '+t+'% '+hi+'%,var(--bd) '+hi+'% 100%)';
-}
 function render(){
   $('ml').textContent=lab(cur);$('tt').textContent=Math.round(TETO*100);
   const h=health(cur),c='var(--'+(h.lv==='none'?'mu':h.lv)+')',all=rows(cur),rs=all.filter(r=>!r.who);
+  
+  // --- NOVO: FUNDO REATIVO (EMOTIONAL UI) ---
+  document.body.setAttribute('data-health', h.lv || 'none');
+  // -----------------------------------------
+
   const salVal=S.salary[cur]!==undefined?S.salary[cur]:baseSal(cur);
   $('hero').style.setProperty('--c',c);
   $('hero').innerHTML='<div><p class="verdict">'+h.t+'</p><p>'+h.d+'</p>'+
@@ -81,27 +80,4 @@ function render(){
   if(typeof renderChips==='function')renderChips();
   if(typeof renderInc==='function')renderInc();
   if(typeof renderDiag==='function')renderDiag();
-}
-
-function insights(h,rs){
-  const L=[];
-  if(!rs.length){$('ins').innerHTML='<li class="empty" style="list-style:none">Adicione gastos para ver a análise.</li>';return}
-  const by={};rs.forEach(r=>by[r.cat]=(by[r.cat]||0)+r.val);
-  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
-  L.push('Maior peso: <b>'+esc(top[0])+'</b>, com '+R(top[1])+' ('+Math.round(top[1]/h.g*100)+'% dos gastos).');
-  const pr=parc(cur);
-  if(pr>0)L.push('Parcelas somam '+R(pr)+'; são '+Math.round(pr/h.g*100)+'% dos gastos'+(h.s?' e '+Math.round(pr/h.s*100)+'% da receita.':'.'));
-  const fx=rs.filter(r=>r.rec).reduce((a,r)=>a+r.val,0);
-  if(fx>0)L.push('Gastos fixos recorrentes: '+R(fx)+(h.s?' ('+Math.round(fx/h.s*100)+'% da receita), valor que se repete todo mês.':', valor que se repete todo mês.'));
-  const pm=tot(add(cur,-1));
-  if(pm>0){const d=h.g-pm;L.push('Frente a '+lab(add(cur,-1))+': '+(d>=0?'alta':'queda')+' de '+R(Math.abs(d))+' ('+Math.round(Math.abs(d)/pm*100)+'%).')}
-  if(h.s){
-    const fut=[1,2,3].map(k=>parc(add(cur,k)));const mx=Math.max(...fut);
-    const worst=[1,2,3].find(k=>parc(add(cur,k))===mx);
-    if(mx>0)L.push('Compromisso futuro: nos próximos 3 meses as parcelas chegam a '+R(mx)+' ('+Math.round(mx/h.s*100)+'% da receita em '+lab(add(cur,worst))+').'+(mx/h.s>.4?' <b style="color:var(--bd)">Acima de 40%: evite novas parcelas.</b>':''));
-    if(h.g/h.s<=TETO)L.push('Se guardar a margem de '+R(h.marg)+', o mês fecha com folga para a reserva de emergência.');
-  }
-  const end=rs.filter(r=>r.n>1&&r.k===r.n);
-  if(end.length)L.push('Última parcela neste mês: '+end.map(r=>esc(r.name)).join(', ')+'. Libera '+R(end.reduce((a,r)=>a+r.val,0))+' por mês depois.');
-  $('ins').innerHTML=L.map(x=>'<li>'+x+'</li>').join('');
 }
